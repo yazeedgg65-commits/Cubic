@@ -1,7 +1,7 @@
 {
-  "name": "cubic-school-platform",
-  "version": "1.0.0",
-  "description": "Cubic (كيوبك) - Smart learning platform for Cube School (مدرسة كيوب) with Cubic AI",
+  "name": "cubic-neon-school",
+  "version": "2.0.0",
+  "description": "كيوبك (Cubic) - منصة مدرسة كيوب بنمط نيون مع واجبات بالنقاط، لوحة مدير، ومساعد كيوبك Ai",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
