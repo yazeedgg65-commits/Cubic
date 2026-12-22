@@ -1,7 +1,7 @@
 {
-  "name": "cubic-neon-school",
-  "version": "2.0.0",
-  "description": "كيوبك (Cubic) - منصة مدرسة كيوب بنمط نيون مع واجبات بالنقاط، لوحة مدير، ومساعد كيوبك Ai",
+  "name": "cubic-school-platform",
+  "version": "3.0.0",
+  "description": "منصة كيوبك (Cubic) - مدرسة كيوب بواجهة نيون أنيقة، وضع داكن/فاتح، وحفظ محلي",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
