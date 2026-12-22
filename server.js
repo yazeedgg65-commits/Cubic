@@ -5,9 +5,10 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(path.join(__dirname)));
+app.use(express.static(PUBLIC_DIR));
 
 function extractGeminiKey(rawInput) {
   if (!rawInput) return process.env.GEMINI_API_KEY || '';
@@ -19,7 +20,7 @@ function extractGeminiKey(rawInput) {
     const paramKey = url.searchParams.get('key');
     if (paramKey) return paramKey;
   } catch (_) {
-    // ليس رابطاً، نعامله كمفتاح مباشر
+    // مفتاح مباشر وليس رابطاً
   }
   return trimmed;
 }
@@ -50,7 +51,7 @@ app.post('/api/cubic-ai', async (req, res) => {
     const systemInstruction =
       `أنت "كيوبك Ai" داخل منصة "كيوبك" (Cubic) لـ "مدرسة كيوب". ` +
       `المستخدم الحالي هو (${userName}) بدور (${role}). ` +
-      `قدّم إجابات دقيقة ومباشرة باللغة العربية، وساعد في حل الواجبات، إنشاء الأسئلة، ومتابعة النقاط والخطط الدراسية.`;
+      `أجب باللغة العربية بأسلوب واضح ومنظم ومساعد في الواجبات، الاختبارات، المرفقات، الفيديوهات، والخطط الدراسية.`;
 
     const contents = [
       ...history.slice(-8).map((item) => ({
@@ -91,7 +92,7 @@ app.post('/api/cubic-ai', async (req, res) => {
     const data = await response.json();
     if (!response.ok) {
       return res.status(response.status).json({
-        error: data?.error?.message || 'فشل الاتصال بواجهة Gemini API.'
+        error: data?.error?.message || 'تعذر الاتصال بواجهة Gemini API.'
       });
     }
 
@@ -99,7 +100,7 @@ app.post('/api/cubic-ai', async (req, res) => {
       data?.candidates?.[0]?.content?.parts
         ?.map((p) => p.text || '')
         .join('')
-        .trim() || 'تم استلام الاستجابة بدون نص.';
+        .trim() || 'تم استلام الرد بدون نص.';
 
     return res.json({
       model: selectedModel,
@@ -112,7 +113,7 @@ app.post('/api/cubic-ai', async (req, res) => {
 });
 
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
 app.listen(PORT, () => {
