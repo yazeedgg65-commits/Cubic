@@ -2,21 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كيوبك (Cubic) | مدرسة كيوب</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>كيوبك (Cubic) | مدرسة كيوب - واجهة نيون</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #181a24;
-      --bg-card: #222534;
-      --bg-soft: #2b2f42;
-      --accent: #7c5cff;
-      --accent-2: #22c55e;
-      --text-main: #f4f6fb;
-      --text-muted: #9aa2bc;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg-void: #070913;
+      --bg-panel: #0e1326;
+      --bg-card: #131a33;
+      --neon-cyan: #00f5ff;
+      --neon-pink: #ff2a85;
+      --neon-purple: #9d4edd;
+      --neon-green: #00ff9d;
+      --neon-amber: #ffb703;
+      --text-main: #f5f8ff;
+      --text-dim: #9aa7c7;
+      --border-glow: rgba(0, 245, 255, 0.28);
     }
 
     * {
@@ -24,367 +27,761 @@
       margin: 0;
       padding: 0;
       font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: var(--bg-main);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(157, 78, 221, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(0, 245, 255, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(255, 42, 133, 0.14), transparent 42%),
+        var(--bg-void);
       color: var(--text-main);
       min-height: 100vh;
-      line-height: 1.6;
+      overflow-x: hidden;
+      font-size: clamp(13px, 3.6vw, 15px);
     }
 
-    .topbar {
+    .hidden {
+      display: none !important;
+    }
+
+    /* شاشة تسجيل الدخول المنفصلة */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(14, 19, 38, 0.94);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.22), inset 0 0 18px rgba(157, 78, 221, 0.14);
+      border-radius: 18px;
+      padding: clamp(14px, 4vw, 24px);
+    }
+
+    .neon-logo {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .neon-logo h1 {
+      font-size: clamp(1.35rem, 6vw, 1.9rem);
+      font-weight: 900;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 12px rgba(0, 245, 255, 0.75);
+    }
+
+    .neon-logo p {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .role-choice {
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: clamp(0.78rem, 3.2vw, 0.92rem);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .role-choice.active {
+      border-color: var(--neon-pink);
+      background: rgba(255, 42, 133, 0.16);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.45);
+      color: #fff;
+    }
+
+    /* شريط علوي للتطبيق */
+    .app-header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(24, 26, 36, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      z-index: 30;
+      background: rgba(7, 9, 19, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 10px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
 
-    .brand {
+    .brand-inline {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
 
-    .brand-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #4f46e5);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.1rem;
+    .brand-tag {
+      font-weight: 900;
+      font-size: clamp(1rem, 4vw, 1.25rem);
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.65);
+      white-space: nowrap;
     }
 
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .brand span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 15px;
+    .user-chip {
+      background: rgba(157, 78, 221, 0.2);
+      border: 1px solid var(--neon-purple);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
       font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-      text-decoration: none;
-      display: inline-flex;
+      white-space: nowrap;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
 
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-weight: 800;
+      font-size: clamp(0.75rem, 3vw, 0.86rem);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-cyan {
+      background: rgba(0, 245, 255, 0.14);
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.22);
+    }
+
+    .btn-pink {
+      background: rgba(255, 42, 133, 0.16);
+      border-color: var(--neon-pink);
+      color: #ff85b8;
+      box-shadow: 0 0 10px rgba(255, 42, 133, 0.25);
+    }
+
+    .btn-green {
+      background: rgba(0, 255, 157, 0.15);
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+    }
+
     .btn:hover {
       transform: translateY(-1px);
-      opacity: 0.95;
+      filter: brightness(1.12);
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-site {
-      background: var(--bg-soft);
-      color: #fff;
-      border: 1px solid var(--border);
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 18px 48px;
+    .main-wrap {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px;
       display: grid;
-      gap: 20px;
+      gap: 14px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-dim);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: #070913;
+      background: var(--neon-cyan);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.55);
+    }
+
+    .neon-card {
+      background: rgba(19, 26, 51, 0.92);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.08);
+      border-radius: 16px;
+      padding: clamp(12px, 3.5vw, 18px);
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(0.98rem, 4vw, 1.15rem);
+      font-weight: 900;
+      color: var(--neon-cyan);
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 14px;
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .role-group {
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
       gap: 10px;
-      margin: 12px 0;
-    }
-
-    .role-btn {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .role-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
     }
 
     input, select, textarea {
       width: 100%;
-      background: var(--bg-soft);
+      background: #090d1a;
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(0, 245, 255, 0.25);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      margin-bottom: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      margin-bottom: 9px;
       outline: none;
     }
 
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 12px;
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 10px rgba(255, 42, 133, 0.3);
     }
 
-    .quick-tile {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 10px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .quick-tile span {
-      display: block;
-      font-size: 1.5rem;
-      margin-bottom: 6px;
-    }
-
-    .chat-box {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
+    .item-row {
+      background: #0a0f1f;
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 12px;
-      padding: 12px;
-      height: 240px;
+      padding: 11px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .points-badge {
+      background: rgba(0, 255, 157, 0.14);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .chat-window {
+      background: #070b16;
+      border: 1px solid rgba(157, 78, 221, 0.38);
+      border-radius: 12px;
+      padding: 10px;
+      height: 230px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .msg {
-      padding: 10px 12px;
+    .bubble {
+      padding: 9px 11px;
       border-radius: 12px;
-      max-width: 88%;
-      font-size: 0.9rem;
+      max-width: 92%;
+      font-size: 0.86rem;
       white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .msg-user {
-      background: var(--accent);
-      color: #fff;
+    .bubble-user {
+      background: rgba(0, 245, 255, 0.16);
+      border: 1px solid var(--neon-cyan);
       align-self: flex-start;
     }
 
-    .msg-ai {
-      background: var(--bg-soft);
-      color: var(--text-main);
+    .bubble-ai {
+      background: rgba(157, 78, 221, 0.18);
+      border: 1px solid var(--neon-purple);
       align-self: flex-end;
     }
 
-    .status-pill {
-      font-size: 0.78rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 420px;
+      margin: 0 auto;
+      z-index: 60;
+      background: #0e1326;
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (max-width: 380px) {
+      .header-controls .btn {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+      .role-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">C</div>
-      <div>
-        <h1>كيوبك (Cubic)</h1>
-        <span>مدرسة كيوب • تجربة تعليمية متكاملة</span>
+  <!-- 1. شاشة تسجيل الدخول المنفصلة -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <div class="neon-logo">
+        <h1>⚡ كيوبك (CUBIC)</h1>
+        <p>مدرسة كيوب • تسجيل الدخول بنمط نيون</p>
+      </div>
+
+      <label style="font-weight: 800; font-size: 0.86rem; display: block; margin-bottom: 4px;">
+        اختر نوع الحساب:
+      </label>
+      <div class="role-grid" id="loginRoleGrid">
+        <button type="button" class="role-choice active" data-role="طالب">🎓 طالب</button>
+        <button type="button" class="role-choice" data-role="معلم">👨‍🏫 معلم</button>
+        <button type="button" class="role-choice" data-role="مدير">🛡️ مدير</button>
+      </div>
+
+      <label style="font-weight: 800; font-size: 0.86rem; display: block; margin-bottom: 4px;">
+        الاسم الكامل:
+      </label>
+      <input id="loginName" type="text" placeholder="مثال: سارة القحطاني" />
+
+      <label style="font-weight: 800; font-size: 0.86rem; display: block; margin-bottom: 4px;">
+        النظام النشط:
+      </label>
+      <select id="loginPlatformMode">
+        <option value="كيوبك + كلاسيرا">كيوبك + دعم كلاسيرا</option>
+        <option value="كيوبك فقط">كيوبك فقط</option>
+      </select>
+
+      <button id="enterAppBtn" type="button" class="btn btn-cyan" style="width: 100%; padding: 11px; margin-top: 4px;">
+        دخول إلى منصة كيوبك ⚡
+      </button>
+
+      <div style="margin-top: 10px; text-align: center;">
+        <a id="loginSiteLink" href="https://classlight.com" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="width: 100%;">
+          🌐 الذهاب إلى الموقع مباشرة
+        </a>
       </div>
     </div>
+  </section>
 
-    <div class="top-actions">
-      <span id="activeRoleBadge" class="status-pill">الدور الحالي: طالب</span>
-      <a href="https://classlight.com" target="_blank" rel="noopener noreferrer" class="btn btn-site">
-        🌐 الذهاب إلى الموقع
-      </a>
-    </div>
-  </header>
+  <!-- 2. التطبيق الرئيسي بعد تسجيل الدخول -->
+  <div id="appShell" class="hidden">
+    <header class="app-header">
+      <div class="brand-inline">
+        <span class="brand-tag">⚡ كيوبك</span>
+        <span id="sessionChip" class="user-chip">طالب • 0 نقطة</span>
+      </div>
 
-  <main class="container">
-    <div class="grid-2">
-      <!-- تسجيل الدخول حسب الدور -->
-      <section class="card">
-        <div class="card-title">
-          <span>تسجيل الدخول إلى مدرسة كيوب</span>
-        </div>
-        <p style="color: var(--text-muted); font-size: 0.9rem;">
-          اختر صفتك للدخول إلى لوحة **كيوبك**:
-        </p>
-
-        <div class="role-group" id="roleButtons">
-          <button type="button" class="role-btn" data-role="معلم">👨‍🏫 معلم</button>
-          <button type="button" class="role-btn active" data-role="طالب">🎓 طالب</button>
-          <button type="button" class="role-btn" data-role="مدير">🏫 مدير</button>
-        </div>
-
-        <input id="userNameInput" type="text" placeholder="الاسم الكامل (مثال: خالد العتيبي)" />
-        <button id="saveSessionBtn" type="button" class="btn btn-primary" style="width: 100%; justify-content: center;">
-          تأكيد الدخول
+      <div class="header-controls">
+        <a id="headerSiteBtn" href="https://classlight.com" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">
+          🌐 الموقع
+        </a>
+        <button id="switchModeBtn" type="button" class="btn btn-pink">
+          🔄 وضع: كيوبك + كلاسيرا
         </button>
+        <button id="logoutBtn" type="button" class="btn btn-ghost">
+          🚪 خروج
+        </button>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- التبويبات الشغالة -->
+      <nav class="nav-tabs" id="navTabs">
+        <button type="button" class="tab-btn active" data-tab="tasksTab">📝 الواجبات والنقاط</button>
+        <button type="button" class="tab-btn" data-tab="quizzesTab">📋 الاختبارات والمواد</button>
+        <button type="button" class="tab-btn" data-tab="aiTab">🤖 كيوبك Ai</button>
+        <button type="button" class="tab-btn" data-tab="adminTab">🛡️ تحكم المدير</button>
+      </nav>
+
+      <!-- تبويب الواجبات والنقاط (إنشاء من المعلم + حل بالنقاط للطالب) -->
+      <section id="tasksTab" class="tab-panel grid-2">
+        <div id="teacherCreateCard" class="neon-card">
+          <div class="section-head">
+            <h2 class="section-title">👨‍🏫 إنشاء واجب جديد وتحديد النقاط</h2>
+          </div>
+          <input id="taskTitleInput" type="text" placeholder="عنوان الواجب (مثال: حل تمارين الجبر)" />
+          <input id="taskSubjectInput" type="text" placeholder="المادة (مثال: الرياضيات)" />
+          <input id="taskPointsInput" type="number" min="1" max="500" value="20" placeholder="كم نقطة يأخذ الطالب عند الحل؟" />
+          <textarea id="taskDescInput" rows="2" placeholder="وصف أو سؤال الواجب..."></textarea>
+          <button id="addTaskBtn" type="button" class="btn btn-green" style="width: 100%;">
+            ➕ نشر الواجب وتحديد النقاط
+          </button>
+        </div>
+
+        <div class="neon-card">
+          <div class="section-head">
+            <h2 class="section-title">🎯 الواجبات المتاحة والحل بالنقاط</h2>
+            <span id="studentPointsDisplay" class="points-badge">نقاطك: 0</span>
+          </div>
+          <div id="tasksList"></div>
+        </div>
       </section>
 
-      <!-- مساعد كيوبك Ai -->
-      <section class="card">
-        <div class="card-title">
-          <span>🤖 كيوبك Ai</span>
-          <span class="status-pill">gemini-3.5-flash-lite</span>
+      <!-- تبويب الاختبارات والمواد -->
+      <section id="quizzesTab" class="tab-panel hidden grid-2">
+        <div class="neon-card">
+          <div class="section-head">
+            <h2 class="section-title">📋 الاختبارات التفاعلية</h2>
+          </div>
+          <div id="quizzesList"></div>
         </div>
 
-        <input
-          id="geminiKeyInput"
-          type="password"
-          placeholder="مفتاح Gemini API (اختياري إذا كان مضبوطاً في .env)"
-        />
+        <div class="neon-card">
+          <div class="section-head">
+            <h2 class="section-title">📚 المواد الدراسية وتقارير النقاط</h2>
+          </div>
+          <div id="subjectsList"></div>
+        </div>
+      </section>
 
-        <div class="chat-box" id="chatBox">
-          <div class="msg msg-ai">
-            أهلاً بك في **كيوبك Ai**! كيف يمكنني مساعدتك اليوم في دروسك، واجباتك، أو خطتك الدراسية؟
+      <!-- تبويب كيوبك Ai مع رابط/مفتاح Gemini ورسالة جاهزة -->
+      <section id="aiTab" class="tab-panel neon-card">
+        <div class="section-head">
+          <h2 class="section-title">🤖 كيوبك Ai (gemini-3.5-flash-lite)</h2>
+          <button id="fillReadyMsgBtn" type="button" class="btn btn-pink">
+            ✨ تعبئة رسالة جاهزة
+          </button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 6px;">
+          <input
+            id="geminiApiInput"
+            type="text"
+            placeholder="ضع رابط أو مفتاح Gemini API هنا (مثال: AIza... أو رابط كامل)"
+          />
+          <input
+            id="geminiModelInput"
+            type="text"
+            value="gemini-3.5-flash-lite"
+            placeholder="اسم النموذج: gemini-3.5-flash-lite"
+          />
+        </div>
+
+        <div id="aiChatWindow" class="chat-window">
+          <div class="bubble bubble-ai">
+            أهلاً بك في **كيوبك Ai**! ضع رابط أو مفتاح Gemini API بالأعلى، ثم اضغط "تعبئة رسالة جاهزة" أو اكتب سؤالك واضغط إرسال.
           </div>
         </div>
 
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <input
-            id="aiPromptInput"
+            id="aiPromptBox"
             type="text"
-            placeholder="اكتب سؤالك هنا..."
-            style="margin-bottom: 0;"
+            placeholder="اكتب رسالتك أو استخدم الزر الجاهز..."
+            style="flex: 1 1 200px; margin-bottom: 0;"
           />
-          <button id="sendAiBtn" type="button" class="btn btn-primary">إرسال</button>
+          <button id="sendAiMessageBtn" type="button" class="btn btn-cyan">
+            🚀 إرسال الآن
+          </button>
         </div>
       </section>
-    </div>
 
-    <!-- الأقسام السريعة -->
-    <section class="card">
-      <div class="card-title">
-        <span>الخدمات المدرسية السريعة</span>
-      </div>
-      <div class="quick-grid">
-        <div class="quick-tile"><span>📝</span>الواجبات</div>
-        <div class="quick-tile"><span>📋</span>الاختبارات</div>
-        <div class="quick-tile"><span>📚</span>مرفقات المادة</div>
-        <div class="quick-tile"><span>🎥</span>محاضرات الفيديو</div>
-        <div class="quick-tile"><span>💬</span>غرف النقاش</div>
-        <div class="quick-tile"><span>📅</span>الجدول الدراسي</div>
-      </div>
-    </section>
-  </main>
+      <!-- تبويب تحكم المدير الكامل -->
+      <section id="adminTab" class="tab-panel hidden grid-2">
+        <div class="neon-card">
+          <div class="section-head">
+            <h2 class="section-title">🛡️ تحكم المدير في النظام والنقاط</h2>
+          </div>
+
+          <label style="font-weight: 700; font-size: 0.84rem; display: block; margin-bottom: 4px;">
+            رابط موقع المدرسة / كلاسيرا:
+          </label>
+          <input id="adminSiteUrlInput" type="url" value="https://classlight.com" />
+          <button id="saveSiteUrlBtn" type="button" class="btn btn-cyan" style="width: 100%; margin-bottom: 12px;">
+            💾 حفظ رابط الموقع
+          </button>
+
+          <label style="font-weight: 700; font-size: 0.84rem; display: block; margin-bottom: 4px;">
+            تعديل رصيد نقاط الطالب مباشرة:
+          </label>
+          <div style="display: flex; gap: 8px;">
+            <input id="adminPointsInput" type="number" value="100" style="margin-bottom: 0;" />
+            <button id="setAdminPointsBtn" type="button" class="btn btn-green">تحديث النقاط</button>
+          </div>
+        </div>
+
+        <div class="neon-card">
+          <div class="section-head">
+            <h2 class="section-title">📊 إدارة جميع الواجبات والاختبارات</h2>
+          </div>
+          <div id="adminItemsList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastBox" class="toast hidden"></div>
 
   <script>
-    let currentRole = 'طالب';
-    const history = [];
+    const state = {
+      loggedIn: false,
+      role: 'طالب',
+      userName: 'طالب كيوبك',
+      platformMode: 'كيوبك + كلاسيرا',
+      siteUrl: 'https://classlight.com',
+      points: 0,
+      tasks: [
+        {
+          id: 't1',
+          title: 'واجب الفيزياء: قوانين الحركة',
+          subject: 'الفيزياء',
+          points: 25,
+          question: 'ما هو نص قانون نيوتن الثاني؟',
+          solved: false
+        },
+        {
+          id: 't2',
+          title: 'واجب اللغة العربية: البلاغة',
+          subject: 'اللغة العربية',
+          points: 15,
+          question: 'اذكر مثالاً على التشبيه البليغ.',
+          solved: false
+        }
+      ],
+      quizzes: [
+        {
+          id: 'q1',
+          title: 'اختبار قصير: أساسيات البرمجة',
+          points: 30,
+          question: 'أي لغة تعمل في المتصفح مباشرة؟ (اكتب: JavaScript)',
+          answerKey: 'javascript',
+          completed: false
+        }
+      ],
+      subjects: ['الرياضيات', 'الفيزياء', 'اللغة العربية', 'الحاسب الآلي'],
+      aiHistory: []
+    };
 
-    const roleButtons = document.querySelectorAll('.role-btn');
-    const activeRoleBadge = document.getElementById('activeRoleBadge');
-    const userNameInput = document.getElementById('userNameInput');
-    const saveSessionBtn = document.getElementById('saveSessionBtn');
-    const chatBox = document.getElementById('chatBox');
-    const aiPromptInput = document.getElementById('aiPromptInput');
-    const sendAiBtn = document.getElementById('sendAiBtn');
-    const geminiKeyInput = document.getElementById('geminiKeyInput');
+    const $ = (id) => document.getElementById(id);
 
-    roleButtons.forEach((btn) => {
+    function showToast(msg) {
+      const box = $('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    // اختيار الدور في شاشة الدخول
+    document.querySelectorAll('.role-choice').forEach((btn) => {
       btn.addEventListener('click', () => {
-        roleButtons.forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.role-choice').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        currentRole = btn.dataset.role;
-        updateBadge();
+        state.role = btn.dataset.role;
       });
     });
 
-    function updateBadge() {
-      const name = userNameInput.value.trim();
-      activeRoleBadge.textContent = name
-        ? `${name} (${currentRole})`
-        : `الدور الحالي: ${currentRole}`;
-    }
+    $('enterAppBtn').addEventListener('click', () => {
+      const enteredName = $('loginName').value.trim();
+      state.userName = enteredName || `مستخدم (${state.role})`;
+      state.platformMode = $('loginPlatformMode').value;
+      state.loggedIn = true;
 
-    saveSessionBtn.addEventListener('click', () => {
-      updateBadge();
-      appendMessage('ai', `تم تسجيل دخولك بنجاح بصفتك (${currentRole}) في مدرسة كيوب.`);
+      $('loginScreen').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+      syncAllUI();
+      showToast(`مرحباً ${state.userName} في كيوبك!`);
     });
 
-    function appendMessage(type, text) {
-      const div = document.createElement('div');
-      div.className = `msg ${type === 'user' ? 'msg-user' : 'msg-ai'}`;
-      div.textContent = text;
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
+    $('logoutBtn').addEventListener('click', () => {
+      state.loggedIn = false;
+      $('appShell').classList.add('hidden');
+      $('loginScreen').classList.remove('hidden');
+    });
+
+    $('switchModeBtn').addEventListener('click', () => {
+      state.platformMode =
+        state.platformMode === 'كيوبك + كلاسيرا' ? 'كيوبك فقط' : 'كيوبك + كلاسيرا';
+      syncAllUI();
+      showToast(`تم التبديل إلى: ${state.platformMode}`);
+    });
+
+    // التنقل بين التبويبات
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        btn.classList.add('active');
+        $(btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // إضافة واجب وتحديد النقاط (المعلم أو المدير)
+    $('addTaskBtn').addEventListener('click', () => {
+      const title = $('taskTitleInput').value.trim();
+      const subject = $('taskSubjectInput').value.trim() || 'عام';
+      const points = Math.max(1, Number($('taskPointsInput').value) || 10);
+      const question = $('taskDescInput').value.trim() || 'أكمل المطلوب في الواجب.';
+
+      if (!title) {
+        showToast('اكتب عنوان الواجب أولاً');
+        return;
+      }
+
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        title,
+        subject,
+        points,
+        question,
+        solved: false
+      });
+
+      $('taskTitleInput').value = '';
+      $('taskDescInput').value = '';
+      syncAllUI();
+      showToast(`تم نشر الواجب بقيمة (${points} نقطة)`);
+    });
+
+    function solveTask(taskId) {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task || task.solved) return;
+      const inputEl = $(`ans_${taskId}`);
+      if (inputEl && !inputEl.value.trim()) {
+        showToast('اكتب إجابتك قبل تسليم الواجب');
+        return;
+      }
+      task.solved = true;
+      state.points += task.points;
+      syncAllUI();
+      showToast(`أحسنت! حصلت على +${task.points} نقطة`);
     }
 
-    async function sendPrompt() {
-      const prompt = aiPromptInput.value.trim();
-      if (!prompt) return;
+    function solveQuiz(quizId) {
+      const quiz = state.quizzes.find((q) => q.id === quizId);
+      if (!quiz || quiz.completed) return;
+      const inputEl = $(`qans_${quizId}`);
+      const val = (inputEl ? inputEl.value : '').trim().toLowerCase();
+      if (val.includes(quiz.answerKey)) {
+        quiz.completed = true;
+        state.points += quiz.points;
+        syncAllUI();
+        showToast(`إجابة صحيحة! أضيفت +${quiz.points} نقطة`);
+      } else {
+        showToast('الإجابة غير مطابقة، حاول مرة أخرى أو اسأل كيوبك Ai');
+      }
+    }
 
-      aiPromptInput.value = '';
-      appendMessage('user', prompt);
-      history.push({ role: 'user', text: prompt });
+    function deleteItem(type, id) {
+      if (state.role !== 'مدير' && state.role !== 'معلم') {
+        showToast('الحذف متاح للمدير والمعلم');
+        return;
+      }
+      if (type === 'task') {
+        state.tasks = state.tasks.filter((t) => t.id !== id);
+      } else if (type === 'quiz') {
+        state.quizzes = state.quizzes.filter((q) => q.id !== id);
+      }
+      syncAllUI();
+      showToast('تم الحذف بنجاح');
+    }
 
-      const loadingMsg = document.createElement('div');
-      loadingMsg.className = 'msg msg-ai';
-      loadingMsg.textContent = 'جاري التفكير بواسطة كيوبك Ai...';
-      chatBox.appendChild(loadingMsg);
-      chatBox.scrollTop = chatBox.scrollHeight;
+    // تحكم المدير
+    $('saveSiteUrlBtn').addEventListener('click', () => {
+      const url = $('adminSiteUrlInput').value.trim();
+      if (!url) return;
+      state.siteUrl = url;
+      syncAllUI();
+      showToast('تم تحديث رابط الموقع');
+    });
+
+    $('setAdminPointsBtn').addEventListener('click', () => {
+      state.points = Math.max(0, Number($('adminPointsInput').value) || 0);
+      syncAllUI();
+      showToast(`تم ضبط النقاط إلى ${state.points}`);
+    });
+
+    // مساعد كيوبك Ai مع رسالة جاهزة وربط API
+    $('fillReadyMsgBtn').addEventListener('click', () => {
+      $('aiPromptBox').value =
+        'اشرح لي قوانين الحركة في الفيزياء بأسلوب مبسط مع مثال سريع، ورتب لي خطة مذاكرة لـ 30 دقيقة.';
+      showToast('تمت تعبئة الرسالة الجاهزة');
+    });
+
+    function appendAiBubble(sender, text) {
+      const div = document.createElement('div');
+      div.className = `bubble ${sender === 'user' ? 'bubble-user' : 'bubble-ai'}`;
+      div.textContent = text;
+      $('aiChatWindow').appendChild(div);
+      $('aiChatWindow').scrollTop = $('aiChatWindow').scrollHeight;
+    }
+
+    $('sendAiMessageBtn').addEventListener('click', async () => {
+      const prompt = $('aiPromptBox').value.trim();
+      if (!prompt) {
+        showToast('اكتب سؤالاً أو اضغط "تعبئة رسالة جاهزة"');
+        return;
+      }
+
+      $('aiPromptBox').value = '';
+      appendAiBubble('user', prompt);
+      state.aiHistory.push({ role: 'user', text: prompt });
+
+      const waiting = document.createElement('div');
+      waiting.className = 'bubble bubble-ai';
+      waiting.textContent = '⚡ كيوبك Ai يجهز الرد...';
+      $('aiChatWindow').appendChild(waiting);
+      $('aiChatWindow').scrollTop = $('aiChatWindow').scrollHeight;
 
       try {
         const res = await fetch('/api/cubic-ai', {
@@ -392,32 +789,124 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt,
-            role: currentRole,
-            apiKey: geminiKeyInput.value.trim(),
-            history
+            role: state.role,
+            userName: state.userName,
+            apiEndpointOrKey: $('geminiApiInput').value.trim(),
+            model: $('geminiModelInput').value.trim() || 'gemini-3.5-flash-lite',
+            history: state.aiHistory
           })
         });
 
         const data = await res.json();
-        loadingMsg.remove();
+        waiting.remove();
 
         if (!res.ok) {
-          appendMessage('ai', `⚠️ ${data.error || 'حدث خطأ'}`);
+          appendAiBubble('ai', `⚠️ ${data.error || 'تعذر الاتصال بـ Gemini API'}`);
           return;
         }
 
-        appendMessage('ai', data.reply);
-        history.push({ role: 'model', text: data.reply });
-      } catch (e) {
-        loadingMsg.remove();
-        appendMessage('ai', '⚠️ تعذر الاتصال بالسيرفر. تأكد من تشغيل server.js.');
+        appendAiBubble('ai', data.reply);
+        state.aiHistory.push({ role: 'model', text: data.reply });
+      } catch (_) {
+        waiting.remove();
+        appendAiBubble('ai', '⚠️ تأكد من تشغيل السيرفر (npm start) ثم أعد المحاولة.');
       }
-    }
-
-    sendAiBtn.addEventListener('click', sendPrompt);
-    aiPromptInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') sendPrompt();
     });
+
+    function syncAllUI() {
+      $('sessionChip').textContent = `${state.userName} (${state.role}) • ${state.points} نقطة`;
+      $('studentPointsDisplay').textContent = `نقاطك: ${state.points}`;
+      $('switchModeBtn').textContent = `🔄 ${state.platformMode}`;
+      $('headerSiteBtn').href = state.siteUrl;
+      $('loginSiteLink').href = state.siteUrl;
+
+      const canCreateTasks = state.role === 'معلم' || state.role === 'مدير';
+      $('teacherCreateCard').classList.toggle('hidden', !canCreateTasks);
+
+      // قائمة الواجبات
+      $('tasksList').innerHTML = state.tasks
+        .map(
+          (t) => `
+          <div class="item-row">
+            <div style="min-width: 0; flex: 1 1 200px;">
+              <div style="font-weight: 800;">${t.title} <span class="points-badge">+${t.points} نقطة</span></div>
+              <div style="font-size: 0.8rem; color: var(--text-dim);">المادة: ${t.subject} — ${t.question}</div>
+              ${
+                !t.solved
+                  ? `<input id="ans_${t.id}" type="text" placeholder="اكتب حلك هنا..." style="margin-top: 6px; margin-bottom: 0;" />`
+                  : `<div style="color: var(--neon-green); font-size: 0.8rem; font-weight: 800; margin-top: 4px;">✅ تم الحل واحتساب ${t.points} نقطة</div>`
+              }
+            </div>
+            <div style="display: flex; gap: 6px;">
+              ${
+                !t.solved
+                  ? `<button type="button" class="btn btn-green" onclick="solveTask('${t.id}')">تسليم (${t.points}ن)</button>`
+                  : ''
+              }
+              ${
+                canCreateTasks
+                  ? `<button type="button" class="btn btn-pink" onclick="deleteItem('task', '${t.id}')">حذف</button>`
+                  : ''
+              }
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      // قائمة الاختبارات
+      $('quizzesList').innerHTML = state.quizzes
+        .map(
+          (q) => `
+          <div class="item-row">
+            <div style="flex: 1 1 200px;">
+              <div style="font-weight: 800;">${q.title} <span class="points-badge">+${q.points} نقطة</span></div>
+              <div style="font-size: 0.8rem; color: var(--text-dim);">${q.question}</div>
+              ${
+                !q.completed
+                  ? `<input id="qans_${q.id}" type="text" placeholder="اكتب الإجابة..." style="margin-top: 6px; margin-bottom: 0;" />`
+                  : `<div style="color: var(--neon-green); font-size: 0.8rem; font-weight: 800; margin-top: 4px;">✅ مكتمل (+${q.points} نقطة)</div>`
+              }
+            </div>
+            ${
+              !q.completed
+                ? `<button type="button" class="btn btn-cyan" onclick="solveQuiz('${q.id}')">تحقق</button>`
+                : ''
+            }
+          </div>
+        `
+        )
+        .join('');
+
+      // المواد
+      $('subjectsList').innerHTML = state.subjects
+        .map(
+          (s) => `
+          <div class="item-row">
+            <span style="font-weight: 800;">📘 ${s}</span>
+            <span class="points-badge">متاح في ${state.platformMode}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      // إدارة المدير
+      $('adminItemsList').innerHTML = `
+        <div style="margin-bottom: 8px; font-weight: 800; color: var(--neon-amber);">
+          الواجبات الحالية (${state.tasks.length}) • الاختبارات (${state.quizzes.length})
+        </div>
+        ${state.tasks
+          .map(
+            (t) => `
+            <div class="item-row">
+              <span>${t.title} (${t.points} نقطة)</span>
+              <button type="button" class="btn btn-pink" onclick="deleteItem('task', '${t.id}')">حذف</button>
+            </div>
+          `
+          )
+          .join('')}
+      `;
+    }
   </script>
 </body>
 </html>
