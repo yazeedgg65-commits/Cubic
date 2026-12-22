@@ -4,31 +4,53 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname)));
 
-// نقطة نهاية لمساعد كيوبك Ai (تستخدم مفتاح السيرفر أو المفتاح المرسل من الواجهة)
+function extractGeminiKey(rawInput) {
+  if (!rawInput) return process.env.GEMINI_API_KEY || '';
+  const trimmed = String(rawInput).trim();
+  const keyMatch = trimmed.match(/AIza[0-9A-Za-z\-_]{20,}/);
+  if (keyMatch) return keyMatch[0];
+  try {
+    const url = new URL(trimmed);
+    const paramKey = url.searchParams.get('key');
+    if (paramKey) return paramKey;
+  } catch (_) {
+    // ليس رابطاً، نعامله كمفتاح مباشر
+  }
+  return trimmed;
+}
+
 app.post('/api/cubic-ai', async (req, res) => {
   try {
-    const { prompt, role = 'طالب', apiKey: clientApiKey, history = [] } = req.body || {};
-    const apiKey = (clientApiKey && String(clientApiKey).trim()) || process.env.GEMINI_API_KEY;
+    const {
+      prompt,
+      role = 'طالب',
+      userName = 'مستخدم كيوبك',
+      apiEndpointOrKey = '',
+      model = DEFAULT_MODEL,
+      history = []
+    } = req.body || {};
 
     if (!prompt || !String(prompt).trim()) {
-      return res.status(400).json({ error: 'يرجى إدخال سؤال أو رسالة لكيوبك Ai.' });
+      return res.status(400).json({ error: 'اكتب رسالة أو اضغط زر الرسالة الجاهزة أولاً.' });
     }
 
+    const apiKey = extractGeminiKey(apiEndpointOrKey);
     if (!apiKey) {
       return res.status(400).json({
-        error: 'لم يتم العثور على مفتاح Gemini API. أضفه في ملف .env أو داخل إعدادات كيوبك Ai.'
+        error: 'أدخل رابط أو مفتاح Gemini API في خانة الربط أو في ملف .env.'
       });
     }
 
+    const selectedModel = String(model || DEFAULT_MODEL).trim();
     const systemInstruction =
-      `أنت "كيوبك Ai" (Cubic AI)، المساعد الذكي الرسمي لمنصة "كيوبك" (Cubic) التابعة لـ "مدرسة كيوب". ` +
-      `المستخدم الحالي مسجل بدور: ${role}. ` +
-      `أجب باللغة العربية بأسلوب واضح ومنظم ومشجع، وساعد الطلاب والمعلمين والمديرين في الدروس، الواجبات، الخطط الدراسية، والجدول المدرسي.`;
+      `أنت "كيوبك Ai" داخل منصة "كيوبك" (Cubic) لـ "مدرسة كيوب". ` +
+      `المستخدم الحالي هو (${userName}) بدور (${role}). ` +
+      `قدّم إجابات دقيقة ومباشرة باللغة العربية، وساعد في حل الواجبات، إنشاء الأسئلة، ومتابعة النقاط والخطط الدراسية.`;
 
     const contents = [
       ...history.slice(-8).map((item) => ({
@@ -41,9 +63,19 @@ app.post('/api/cubic-ai', async (req, res) => {
       }
     ];
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      GEMINI_MODEL
+    let endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      selectedModel
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    if (String(apiEndpointOrKey).trim().startsWith('http')) {
+      const parsed = new URL(String(apiEndpointOrKey).trim());
+      if (parsed.pathname.includes(':generateContent')) {
+        if (!parsed.searchParams.get('key')) {
+          parsed.searchParams.set('key', apiKey);
+        }
+        endpoint = parsed.toString();
+      }
+    }
 
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -57,26 +89,25 @@ app.post('/api/cubic-ai', async (req, res) => {
     });
 
     const data = await response.json();
-
     if (!response.ok) {
       return res.status(response.status).json({
-        error: data?.error?.message || 'حدث خطأ أثناء الاتصال بخدمة Gemini.'
+        error: data?.error?.message || 'فشل الاتصال بواجهة Gemini API.'
       });
     }
 
     const replyText =
       data?.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text || '')
+        ?.map((p) => p.text || '')
         .join('')
-        .trim() || 'لم يتم استلام رد نصي من النموذج.';
+        .trim() || 'تم استلام الاستجابة بدون نص.';
 
     return res.json({
-      model: GEMINI_MODEL,
+      model: selectedModel,
       reply: replyText
     });
   } catch (err) {
     console.error('Cubic AI Error:', err);
-    return res.status(500).json({ error: 'تعذر إتمام الطلب في السيرفر.' });
+    return res.status(500).json({ error: 'حدث خطأ في السيرفر أثناء معالجة الطلب.' });
   }
 });
 
@@ -85,5 +116,5 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`كيوبك (Cubic) يعمل الآن على http://localhost:${PORT}`);
+  console.log(`منصة كيوبك تعمل على http://localhost:${PORT}`);
 });
